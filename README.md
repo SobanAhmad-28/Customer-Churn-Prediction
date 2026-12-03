@@ -36,7 +36,10 @@ identify customers who may be at risk of leaving.
 
 ``` text
 Customer-Churn-Prediction/
-│
+|
+├──Assignment/
+│   └── SKS Machine Learning Task.pdf
+|
 ├── data/
 │   ├── raw/
 │   │   └── Telco-Customer-Churn.csv
@@ -54,6 +57,9 @@ Customer-Churn-Prediction/
 │   └── 07_Business_Insights.ipynb
 │
 ├── models/
+|   ├── gradient_boosting_model.pkl
+|   └── logistic_regression_model.pkl
+|
 ├── reports/
 │   └── Customer_Churn_Analysis_Report.pdf
 │
