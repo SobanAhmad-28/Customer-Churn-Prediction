@@ -22,9 +22,14 @@ Thumbs.db
 .env.*
 
 # Generated datasets
+Data/Raw/*.csv
+Data/Processed/*.csv
 data/raw/*.csv
 data/processed/*.csv
 
 # Temporary files
 *.log
 *.tmp
+
+# Archived notebooks and legacy models
+backups/

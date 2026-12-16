@@ -1,226 +1,146 @@
 # Customer Churn Analysis and Prediction
 
-An end-to-end machine learning project that analyzes customer churn in a
-telecommunications dataset, compares classification models, evaluates
-churn-risk predictions, and translates findings into business
-recommendations.
+An end-to-end, beginner-friendly machine learning project that cleans and analyzes telecommunications customer data, builds a leak-free `ColumnTransformer` preprocessing pipeline, tunes top classification models with `GridSearchCV`, evaluates threshold trade-offs on an untouched test set, and explains key churn drivers.
 
 ## Project Overview
 
-Customer churn is a key business problem for subscription-based
-services. This project explores customer and service characteristics
-associated with churn and builds machine learning models to help
-identify customers who may be at risk of leaving.
+Customer churn is a critical business metric for subscription-based telecom companies. This project explores customer behavior, tests four classification algorithms fairly using cross-validation, selects the strongest practical pipeline (**Logistic Regression Tuned**), and exports a reusable `.pkl` model for instant inference via `predict.py`.
 
-**Dataset:** Telco Customer Churn\
-**Records:** 7,043\
-**Input features:** 19\
-**Target:** `Churn` (`No = 0`, `Yes = 1`)\
-**Overall churn rate:** 26.54%
+- **Dataset:** Telco Customer Churn (IBM / Kaggle sample dataset)
+- **Records:** `7,043` (`5,174` Non-Churn vs `1,869` Churn — `26.54%` churn rate)
+- **Input Features:** `19` raw customer attributes (`customerID` dropped)
+- **Target:** `Churn` (`No = 0`, `Yes = 1` via `LabelEncoder`)
+- **Primary End-to-End Notebook:** [`Notebooks/Customer_Churn_Analysis-ML-Project.ipynb`](Notebooks/Customer_Churn_Analysis-ML-Project.ipynb)
+- **Saved Production Pipeline:** [`Models/Customer_Churn_Analysis-ML-Project.pkl`](Models/Customer_Churn_Analysis-ML-Project.pkl)
 
 ## Objectives
 
--   Understand customer churn patterns through exploratory data
-    analysis.
--   Clean and prepare data for machine learning.
--   Investigate feature relevance using statistical and model-based
-    methods.
--   Compare Logistic Regression, Decision Tree, Random Forest, and
-    Gradient Boosting.
--   Tune promising models and evaluate them using appropriate
-    classification metrics.
--   Explore classification threshold trade-offs.
--   Translate findings into practical retention recommendations.
+- Perform thorough data understanding, whitespace stripping, and domain-safe cleaning (`TotalCharges` numeric conversion with `11` zero-tenure blanks filled with `0`).
+- Visualize churn patterns across categorical and numerical features, and inspect feature skewness/normality.
+- Build a zero-leakage `80/20` stratified train-test split (`5,634` train / `1,409` test) and preprocess features cleanly inside `ColumnTransformer`.
+- Compare `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, and `GradientBoostingClassifier` using 5-fold Stratified Cross-Validation (both default and `class_weight='balanced'`).
+- Tune the top 3 models (`LogisticRegression`, `RandomForestClassifier`, `GradientBoostingClassifier`) via `3-Fold GridSearchCV` (`scoring='roc_auc'`) and re-compare via `5-Fold CV`.
+- Evaluate all 3 tuned models once on the untouched test set (`X_test`), run threshold tuning (`0.50` vs `0.35`), extract `+ / -` churn drivers, and save the final pipeline using `joblib`.
 
 ## Repository Structure
 
-``` text
+```text
 Customer-Churn-Prediction/
 │
-├── data/
-│   ├── raw/
-│   │   └── Telco-Customer-Churn.csv
-│   └── processed/
-│       └── telco_churn_cleaned.csv
+├── Assignment/
+│   └── SKS Machine Learning Task.pdf
 │
-├── notebooks/
-│   ├── 00_Data_Understanding_EDA.ipynb
-│   ├── 01_Data_Preparation.ipynb
-│   ├── 02_Train_Test_Split.ipynb
-│   ├── 03_Feature_Selection.ipynb
-│   ├── 04_Model_Selection.ipynb
-│   ├── 05_Model_Training.ipynb
-│   ├── 06_Model_Evaluation.ipynb
-│   └── 07_Business_Insights.ipynb
+├── Data/
+│   └── Raw/
+│       └── Telco-Customer-Churn.csv           # Not tracked in git (see How to Run)
 │
-├── models/
-├── reports/
+├── Notebooks/
+│   └── Customer_Churn_Analysis-ML-Project.ipynb  # Complete end-to-end ML notebook
+│
+├── Models/
+│   └── Customer_Churn_Analysis-ML-Project.pkl           # Final Logistic Regression pipeline (used by predict.py)
+│
+├── Reports/
 │   └── Customer_Churn_Analysis_Report.pdf
 │
-├── README.md
-└── requirements.txt
+├── predict.py
+├── requirements.txt
+└── README.md
 ```
 
 ## Tech Stack
 
--   Python
--   pandas and NumPy
--   Matplotlib and Seaborn
--   scikit-learn
--   Jupyter Notebook
+- Python (`3.14`)
+- pandas & NumPy
+- Matplotlib & Seaborn
+- scikit-learn, SciPy & joblib
+- Jupyter Notebook
 
-## Methodology
+## Methodology (`Customer_Churn_Analysis-ML-Project.ipynb`)
 
-1.  **Data understanding and EDA:** examined dataset structure, target
-    distribution, numerical features, categorical segments, and churn
-    patterns.
-2.  **Data preparation:** removed whitespace inconsistencies, converted
-    `TotalCharges` to numeric, handled 11 zero-tenure records with
-    missing `TotalCharges`, encoded the target, and excluded
-    `customerID`.
-3.  **Train-test split:** used an 80/20 stratified split with
-    `random_state=42`.
-4.  **Feature analysis:** applied Pearson correlation, Chi-square tests,
-    Cramér's V, mutual information, Random Forest impurity importance,
-    and permutation importance.
-5.  **Model comparison:** compared Logistic Regression, Decision Tree,
-    Random Forest, and Gradient Boosting.
-6.  **Hyperparameter tuning:** used cross-validation to tune the
-    promising models.
-7.  **Threshold analysis:** compared probability thresholds using
-    out-of-fold predictions from the training data.
-8.  **Business analysis:** identified higher-churn segments and
-    developed retention hypotheses.
+1. **Data Cleaning:** Converted `TotalCharges` to numeric, filled `11` zero-tenure blanks with `0`, dropped `customerID`, and encoded `Churn` (`No = 0`, `Yes = 1`).
+2. **EDA & Normality Check:** Plotted categorical churn counts, numerical histograms/boxplots, correlation heatmap, and skewness checks (`TotalCharges` skew reduced from `0.949` to `-0.147` after Yeo-Johnson transformation).
+3. **Train-Test Split & `ColumnTransformer`:** Split data `80/20` stratified (`random_state=42`). Applied `PowerTransformer(method='yeo-johnson')` on `TotalCharges`, `StandardScaler` on `tenure` & `MonthlyCharges`, `OrdinalEncoder` on `Contract`, `OneHotEncoder(drop='first')` on 14 nominal columns, and passed through `SeniorCitizen` (`29` total features).
+4. **Baseline & Imbalance Check:** Compared `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, and `GradientBoostingClassifier` on `5-Fold CV` at default settings and with `class_weight='balanced'`.
+5. **Hyperparameter Tuning (`GridSearchCV`):** Tuned top 3 models cleanly on `X_train` only (`scoring='roc_auc'`), then compared winners on `5-Fold CV`.
+6. **Untouched Test Set Comparison:** Evaluated all 3 tuned pipelines once on `X_test` (`1,409` customers) with barplots, ROC curves, and Confusion Matrices.
+7. **Final Model Selection & Threshold Tuning:** Picked **`Logistic Regression (Tuned)`** (`C=10, class_weight=None`) for its #1 Accuracy (`80.62%`), #1 Precision (`66.78%`), strong ROC-AUC (`0.8449`), zero overfitting (`Train 81.00%` vs `Test 80.62%`), and clean interpretability, then compared `0.50` vs `0.35` thresholds.
+8. **Model Export & Inference:** Extracted `+ / -` linear coefficients and saved the end-to-end `Pipeline` (`preprocessor` + tuned `LogisticRegression`) to `Models/Customer_Churn_Analysis-ML-Project.pkl`.
 
-## Model Performance
+## Model Performance (`Customer_Churn_Analysis-ML-Project.ipynb`)
 
-### Initial model comparison
+### 1. Tuned Models — 5-Fold Cross-Validation (`X_train = 5,634`)
 
-  Model                   Accuracy   Precision   Recall   F1-score   ROC-AUC
-  --------------------- ---------- ----------- -------- ---------- ---------
-  Gradient Boosting         0.8027      0.6655   0.5160     0.5813    0.8433
-  Logistic Regression       0.7381      0.5043   0.7834     0.6136    0.8415
-  Random Forest             0.7509      0.5216   0.7433     0.6130    0.8376
-  Decision Tree             0.7544      0.5260   0.7567     0.6206    0.8318
+| Model | Train Accuracy | CV Accuracy | CV Precision | CV Recall | CV F1 | CV ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| **Logistic Regression (Tuned)** | 0.8100 | **0.8078** | **0.6745** | 0.5338 | 0.5953 | **0.8498** |
+| Gradient Boosting (Tuned) | 0.8169 | 0.8048 | 0.6697 | 0.5237 | 0.5874 | 0.8489 |
+| Random Forest (Tuned) | 0.7946 | 0.7584 | 0.5308 | **0.7813** | **0.6320** | 0.8477 |
 
-### Final test performance at selected thresholds
+### 2. Untouched Test Set Comparison (`X_test = 1,409`)
 
-Thresholds were selected using training-set out-of-fold predictions. The
-following metrics are from the independent test set.
+| Model | Test Accuracy | Test Precision | Test Recall | Test F1 | Test ROC-AUC | Highlight |
+|---|---:|---:|---:|---:|---:|---|
+| **Logistic Regression (Tuned)** | **0.8062** | **0.6678** | 0.5374 | 0.5956 | 0.8449 | Best Accuracy & Precision (Final Pick) |
+| Gradient Boosting (Tuned) | 0.7991 | 0.6619 | 0.4973 | 0.5679 | **0.8452** | Best ROC-AUC |
+| Random Forest (Tuned) | 0.7573 | 0.5284 | **0.7968** | **0.6354** | 0.8433 | Best Recall & F1 |
 
-  --------------------------------------------------------------------------------
-  Model          Threshold   Accuracy   Precision     Recall   F1-score    ROC-AUC
-  ------------ ----------- ---------- ----------- ---------- ---------- ----------
-  Gradient            0.35     0.7807      0.5690     0.7166     0.6343     0.8453
-  Boosting                                                              
+### 3. Final Model Threshold Tuning (`Logistic Regression Tuned`)
 
-  Logistic            0.55     0.7509      0.5214     0.7487     0.6147     0.8408
-  Regression                                                            
-  --------------------------------------------------------------------------------
+| Threshold | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Best Use Case |
+|---|---:|---:|---:|---:|---:|---|
+| `0.50` (Default) | **0.8062** | **0.6678** | 0.5374 | 0.5956 | 0.8449 | Fewer false alarms |
+| **`0.35` (High Recall)** | 0.7764 | 0.5621 | **0.7139** | **0.6290** | 0.8449 | Proactive churn retention |
 
-**Interpretation:** Gradient Boosting achieved the higher test
-Precision, F1-score, and ROC-AUC. Logistic Regression achieved higher
-test Recall, identifying more of the actual churn customers, but also
-generated more false positives. The preferred operating point depends on
-retention campaign capacity and the relative costs of missed churners
-and unnecessary outreach.
+## Top Churn Drivers (`Logistic Regression Tuned`)
 
-The tuned Gradient Boosting model achieved a best cross-validation
-ROC-AUC of **0.8499**. Tuned Logistic Regression achieved **0.8462**.
-
-## Key Business Insights
-
--   **Contract:** Month-to-month customers had a 42.71% churn rate,
-    compared with 2.83% for two-year contract customers.
--   **Payment method:** Electronic check users had a 45.29% churn rate.
--   **Internet service:** Fiber optic customers had a 41.89% churn rate.
--   **Additional services:** Customers without Online Security or Tech
-    Support had churn rates of 41.77% and 41.64%, respectively.
--   **Customer lifecycle:** Churned customers had a median tenure of 10
-    months, compared with 38 months for non-churned customers.
--   **Monthly charges:** Churned customers had a median monthly charge
-    of 79.65 dataset currency units, compared with 64.43 for non-churned
-    customers.
-
-These are observed associations in the dataset, not proof of causation.
-
-## Business Recommendations
-
-1.  Test longer-term contract incentives for month-to-month customers.
-2.  Improve onboarding and proactive engagement during the first months
-    of the customer lifecycle.
-3.  Investigate billing friction and payment experience among electronic
-    check users.
-4.  Review pricing, reliability, installation experience, and support
-    for fiber optic customers.
-5.  Test relevant Online Security and Tech Support bundles.
-6.  Use churn-risk scores to prioritize retention outreach, while
-    monitoring false positives and missed churners.
+- **Increases Churn Risk (`+` Coefficients):**
+  - `InternetService_Fiber optic`: `+2.4511`
+  - `StreamingMovies_Yes`: `+0.9432`
+  - `StreamingTV_Yes`: `+0.9340`
+  - `MultipleLines_Yes`: `+0.7096`
+  - `PaperlessBilling_Yes`: `+0.3761`
+  - `DeviceProtection_Yes`: `+0.3509`
+  - `PaymentMethod_Electronic check`: `+0.3371`
+- **Reduces Churn Risk (`-` Coefficients):**
+  - `TotalCharges`: `-1.2488`
+  - `Contract` (Longer term): `-0.8436`
+  - `PhoneService_Yes`: `-0.6699`
+  - `InternetService_No` / No-internet add-ons: `-0.3550`
+  - *(Note: `MonthlyCharges` shows `-1.4671` in multivariate fit due to collinearity with `Fiber optic`, streaming add-ons, and `TotalCharges`.)*
 
 ## How to Run
 
-Clone or download the repository, then create a Python environment.
+### 1. Quick Sample Prediction (Using Saved Model)
 
-``` bash
-python -m venv .venv
-```
-
-Activate the environment:
-
-**Windows**
-
-``` bash
-.venv\Scripts\activate
-```
-
-**macOS / Linux**
-
-``` bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-``` bash
+```bash
 pip install -r requirements.txt
+python predict.py
 ```
 
-Launch Jupyter:
+### 2. Run the Full Notebook from Scratch
 
-``` bash
-jupyter notebook
+Raw CSV files are excluded by `.gitignore`. Place `Telco-Customer-Churn.csv` at:
+
+`Data/Raw/Telco-Customer-Churn.csv`
+
+Then launch Jupyter and run [`Notebooks/Customer_Churn_Analysis-ML-Project.ipynb`](Notebooks/Customer_Churn_Analysis-ML-Project.ipynb) top-to-bottom:
+
+```bash
+jupyter notebook Notebooks/Customer_Churn_Analysis-ML-Project.ipynb
 ```
-
-Run the notebooks in numerical order, starting with
-`00_Data_Understanding_EDA.ipynb`.
-
-> Keep the raw CSV at `data/raw/Telco-Customer-Churn.csv` so the
-> relative paths used in the notebooks resolve correctly.
 
 ## Limitations
 
--   The dataset is observational; segment differences do not establish
-    causation.
--   The 11 missing `TotalCharges` values for customers with zero tenure
-    were filled with zero based on a domain assumption.
--   Model performance may vary on new customers, other providers, or
-    future time periods.
--   Threshold selection and model tuning can introduce selection
-    optimism; a stricter nested validation design would provide a more
-    conservative estimate.
--   No intervention outcomes, customer lifetime value, campaign costs,
-    or profit margins were available to calculate retention ROI.
--   Model calibration, subgroup fairness, drift monitoring, and
-    prospective campaign testing are needed before production use.
+- The dataset is observational; associations do not establish causation.
+- The `11` missing `TotalCharges` values for zero-tenure customers were filled with `0` based on a domain assumption.
+- Model performance may vary on new customers, other providers, or future time periods.
+- Retention campaign ROI, customer lifetime value, and A/B test outcomes were not present in the dataset.
 
 ## Report
 
-See
-[`reports/Customer_Churn_Analysis_Report.pdf`](reports/Customer_Churn_Analysis_Report.pdf)
-for the detailed project report.
+See [`Reports/Customer_Churn_Analysis_Report.pdf`](Reports/Customer_Churn_Analysis_Report.pdf) for the full analysis and evaluation report.
 
 ## Disclaimer
 
-This project is an analytical and educational case study. The churn
-model is a decision-support tool and should not be used as the sole
-basis for customer treatment or automated retention decisions.
+This project is an analytical and educational case study. The churn model is a decision-support tool and should not be used as the sole basis for customer treatment or automated retention decisions.
