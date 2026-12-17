@@ -43,6 +43,10 @@ Customer-Churn-Prediction/
 ├── Reports/
 │   └── Customer_Churn_Analysis_Report.pdf
 │
+├── .streamlit/
+│   └── config.toml                              # Streamlit clean light theme
+│
+├── app.py                                       # Interactive Streamlit web demo
 ├── predict.py
 ├── requirements.txt
 └── README.md
@@ -54,6 +58,7 @@ Customer-Churn-Prediction/
 - pandas & NumPy
 - Matplotlib & Seaborn
 - scikit-learn, SciPy & joblib
+- Streamlit
 - Jupyter Notebook
 
 ## Methodology (`Customer_Churn_Analysis-ML-Project.ipynb`)
@@ -113,10 +118,16 @@ Customer-Churn-Prediction/
 
 ## How to Run
 
-### 1. Quick Sample Prediction (Using Saved Model)
+### 1. Launch Interactive Web App (`app.py`)
 
 ```bash
 pip install -r requirements.txt
+streamlit run app.py
+```
+
+### 2. Quick Sample Prediction (Using Saved Model)
+
+```bash
 python predict.py
 ```
 
