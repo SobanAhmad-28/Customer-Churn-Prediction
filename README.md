@@ -2,6 +2,8 @@
 
 **Author:** Soban Ahmad — Machine Learning Intern, SaiKet Systems (30 November – 30 December 2026)
 
+**🚀 Live Demo:** [soban-customer-churn-prediction.streamlit.app](https://soban-customer-churn-prediction.streamlit.app/) — try the interactive Streamlit app in your browser, no installation needed.
+
 An end-to-end, beginner-friendly machine learning project that cleans and analyzes telecommunications customer data, builds a leak-free `ColumnTransformer` preprocessing pipeline, tunes top classification models with `GridSearchCV`, evaluates threshold trade-offs on an untouched test set, and explains key churn drivers.
 
 ## Project Overview
