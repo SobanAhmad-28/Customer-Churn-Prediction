@@ -1,17 +1,20 @@
 # Customer Churn Analysis and Prediction
 
+**Author:** Soban Ahmad — Machine Learning Intern, SaiKet Systems (30 November – 30 December 2026)
+
 An end-to-end, beginner-friendly machine learning project that cleans and analyzes telecommunications customer data, builds a leak-free `ColumnTransformer` preprocessing pipeline, tunes top classification models with `GridSearchCV`, evaluates threshold trade-offs on an untouched test set, and explains key churn drivers.
 
 ## Project Overview
 
 Customer churn is a critical business metric for subscription-based telecom companies. This project explores customer behavior, tests four classification algorithms fairly using cross-validation, selects the strongest practical pipeline (**Logistic Regression Tuned**), and exports a reusable `.pkl` model for instant inference via `predict.py`.
 
-- **Dataset:** Telco Customer Churn (IBM / Kaggle sample dataset)
+- **Dataset:** [Telco Customer Churn on Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) (IBM sample dataset)
 - **Records:** `7,043` (`5,174` Non-Churn vs `1,869` Churn — `26.54%` churn rate)
 - **Input Features:** `19` raw customer attributes (`customerID` dropped)
 - **Target:** `Churn` (`No = 0`, `Yes = 1` via `LabelEncoder`)
 - **Primary End-to-End Notebook:** [`Notebooks/Customer_Churn_Analysis-ML-Project.ipynb`](Notebooks/Customer_Churn_Analysis-ML-Project.ipynb)
 - **Saved Production Pipeline:** [`Models/Customer_Churn_Analysis-ML-Project.pkl`](Models/Customer_Churn_Analysis-ML-Project.pkl)
+- **Final Operating Threshold:** `0.35` (used by `predict.py`; selected for higher churn recall — see Model Performance)
 
 ## Objectives
 
@@ -26,9 +29,6 @@ Customer churn is a critical business metric for subscription-based telecom comp
 
 ```text
 Customer-Churn-Prediction/
-│
-├── Assignment/
-│   └── SKS Machine Learning Task.pdf
 │
 ├── Data/
 │   └── Raw/
@@ -50,7 +50,7 @@ Customer-Churn-Prediction/
 
 ## Tech Stack
 
-- Python (`3.14`)
+- Python (`3.14.6`, tested environment — see `requirements.txt` for pinned versions)
 - pandas & NumPy
 - Matplotlib & Seaborn
 - scikit-learn, SciPy & joblib
@@ -64,7 +64,7 @@ Customer-Churn-Prediction/
 4. **Baseline & Imbalance Check:** Compared `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, and `GradientBoostingClassifier` on `5-Fold CV` at default settings and with `class_weight='balanced'`.
 5. **Hyperparameter Tuning (`GridSearchCV`):** Tuned top 3 models cleanly on `X_train` only (`scoring='roc_auc'`), then compared winners on `5-Fold CV`.
 6. **Untouched Test Set Comparison:** Evaluated all 3 tuned pipelines once on `X_test` (`1,409` customers) with barplots, ROC curves, and Confusion Matrices.
-7. **Final Model Selection & Threshold Tuning:** Picked **`Logistic Regression (Tuned)`** (`C=10, class_weight=None`) for its #1 Accuracy (`80.62%`), #1 Precision (`66.78%`), strong ROC-AUC (`0.8449`), zero overfitting (`Train 81.00%` vs `Test 80.62%`), and clean interpretability, then compared `0.50` vs `0.35` thresholds.
+7. **Final Model Selection & Threshold Tuning:** Picked **`Logistic Regression (Tuned)`** (`C=10, class_weight=None`) for its #1 Accuracy (`80.62%` at the default `0.50` threshold), #1 Precision (`66.78%`), strong ROC-AUC (`0.8449`), zero overfitting (`Train 81.00%` vs `Test 80.62%`), and clean interpretability. The **final operating threshold is `0.35`**, because missing a churn customer costs more than a false alarm: at `0.35` the model reaches **71.39% churn recall** and **62.90% F1** on the test set. `predict.py` uses this same `0.35` threshold.
 8. **Model Export & Inference:** Extracted `+ / -` linear coefficients and saved the end-to-end `Pipeline` (`preprocessor` + tuned `LogisticRegression`) to `Models/Customer_Churn_Analysis-ML-Project.pkl`.
 
 ## Model Performance (`Customer_Churn_Analysis-ML-Project.ipynb`)
@@ -77,7 +77,7 @@ Customer-Churn-Prediction/
 | Gradient Boosting (Tuned) | 0.8169 | 0.8048 | 0.6697 | 0.5237 | 0.5874 | 0.8489 |
 | Random Forest (Tuned) | 0.7946 | 0.7584 | 0.5308 | **0.7813** | **0.6320** | 0.8477 |
 
-### 2. Untouched Test Set Comparison (`X_test = 1,409`)
+### 2. Untouched Test Set Comparison (`X_test = 1,409`, default threshold `0.50`)
 
 | Model | Test Accuracy | Test Precision | Test Recall | Test F1 | Test ROC-AUC | Highlight |
 |---|---:|---:|---:|---:|---:|---|
@@ -90,7 +90,9 @@ Customer-Churn-Prediction/
 | Threshold | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Best Use Case |
 |---|---:|---:|---:|---:|---:|---|
 | `0.50` (Default) | **0.8062** | **0.6678** | 0.5374 | 0.5956 | 0.8449 | Fewer false alarms |
-| **`0.35` (High Recall)** | 0.7764 | 0.5621 | **0.7139** | **0.6290** | 0.8449 | Proactive churn retention |
+| **`0.35` (Selected — High Recall)** | 0.7764 | 0.5621 | **0.7139** | **0.6290** | 0.8449 | Proactive churn retention |
+
+**Final reported performance (selected operating point, threshold `0.35`):** Accuracy **77.64%**, Precision **56.21%**, Churn Recall **71.39%**, F1 **62.90%**, ROC-AUC **0.8449**.
 
 ## Top Churn Drivers (`Logistic Regression Tuned`)
 
@@ -120,7 +122,7 @@ python predict.py
 
 ### 2. Run the Full Notebook from Scratch
 
-Raw CSV files are excluded by `.gitignore`. Place `Telco-Customer-Churn.csv` at:
+The raw CSV is excluded by `.gitignore`. Download the dataset from [Telco Customer Churn on Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn), unzip it, rename `WA_Fn-UseC_-Telco-Customer-Churn.csv` to `Telco-Customer-Churn.csv`, and place it at:
 
 `Data/Raw/Telco-Customer-Churn.csv`
 
