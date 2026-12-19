@@ -8,7 +8,7 @@ import streamlit as st
 st.set_page_config(
     page_title="Customer Churn Prediction",
     page_icon="📉",
-    layout="wide",
+    layout="centered",
 )
 
 
@@ -27,7 +27,7 @@ model = load_model()
 
 # 4. Quick demo presets (recruiters 1 click me High vs Low risk test kar sakein)
 PRESETS = {
-    "High-Risk Sample (from predict.py)": {
+    "New customer, high bill": {
         "gender": "Female",
         "SeniorCitizen": "No",
         "Partner": "No",
@@ -48,7 +48,7 @@ PRESETS = {
         "MonthlyCharges": 90.5,
         "TotalCharges": 271.5,
     },
-    "Loyal Two-Year Customer (Low Risk)": {
+    "Loyal old customer": {
         "gender": "Male",
         "SeniorCitizen": "No",
         "Partner": "Yes",
@@ -81,107 +81,97 @@ def apply_preset():
 
 # Pehli baar app khulne par default High-Risk values set karo
 if "preset_name" not in st.session_state:
-    st.session_state["preset_name"] = "High-Risk Sample (from predict.py)"
+    st.session_state["preset_name"] = "New customer, high bill"
     apply_preset()
 
-# 5. Sidebar: Threshold setting aur verified model summary
-st.sidebar.header("Model Settings")
-threshold = st.sidebar.slider(
-    "Churn Risk Threshold",
-    min_value=0.10,
-    max_value=0.90,
-    value=0.35,
-    step=0.05,
-    help="Default 0.35 catches 71.39% churners vs 53.74% at 0.50.",
-)
-st.sidebar.caption("Recommended: **0.35** (Proactive Retention) · Standard: **0.50**")
 
-st.sidebar.divider()
-st.sidebar.subheader("Verified Model Metrics")
-st.sidebar.write("**Model:** Logistic Regression (Tuned)")
-st.sidebar.write("**Test Accuracy (0.50):** 80.62%")
-st.sidebar.write("**Test ROC-AUC:** 0.8449")
-st.sidebar.write("**Test Recall (0.35):** 71.39% (+66 caught)")
-st.sidebar.write("**Dataset:** 7,043 Telco Customers")
-
-# 6. Main Header aur Quick Preset selector
-st.title("Customer Churn Prediction")
+# 5. Simple header — pehle ye samjho app karta kya hai
+st.title("Will this customer leave?")
 st.write(
-    "Predict telecom customer churn risk using our leak-free **ColumnTransformer + Logistic Regression** pipeline."
+    "This demo guesses whether a telecom customer may cancel their service. "
+    "Pick a ready-made example, or change a few simple details below. "
+    "The answer updates on its own."
 )
+st.caption("Step 1: choose an example  ·  Step 2: check the details  ·  Step 3: see the result")
 
-st.selectbox(
-    "Load Quick Customer Profile (ya neeche custom values edit karein):",
-    options=list(PRESETS.keys()),
-    key="preset_name",
-    on_change=apply_preset,
-)
+# 6. Do ready-made example buttons
+btn1, btn2 = st.columns(2)
+with btn1:
+    if st.button("🔴 New customer, high bill", use_container_width=True):
+        st.session_state["preset_name"] = "New customer, high bill"
+        apply_preset()
+        st.rerun()
+with btn2:
+    if st.button("🟢 Loyal old customer", use_container_width=True):
+        st.session_state["preset_name"] = "Loyal old customer"
+        apply_preset()
+        st.rerun()
 
-# 7. Customer Input Form (3 clean columns me 19 features)
-col1, col2, col3 = st.columns(3)
+st.divider()
 
-with col1:
-    st.subheader("1. Account & Demographics")
-    gender = st.selectbox("Gender", ["Female", "Male"], key="gender")
-    senior_citizen = st.selectbox("Senior Citizen", ["No", "Yes"], key="SeniorCitizen")
-    partner = st.selectbox("Partner", ["No", "Yes"], key="Partner")
-    dependents = st.selectbox("Dependents", ["No", "Yes"], key="Dependents")
-    contract = st.selectbox("Contract", ["Month-to-month", "One year", "Two year"], key="Contract")
-    paperless = st.selectbox("Paperless Billing", ["Yes", "No"], key="PaperlessBilling")
-    payment_method = st.selectbox(
-        "Payment Method",
-        [
-            "Electronic check",
-            "Mailed check",
-            "Bank transfer (automatic)",
-            "Credit card (automatic)",
-        ],
-        key="PaymentMethod",
-    )
+# 7. Sirf 6 main sawal — baaki sab Advanced me chhupa hai
+st.subheader("Customer details")
+left, right = st.columns(2)
+with left:
+    tenure = st.slider("How long with us? (months)", 0, 72, key="tenure",
+                       help="0 = just joined, 72 = 6 years")
+    contract = st.selectbox("Contract type",
+                            ["Month-to-month", "One year", "Two year"], key="Contract",
+                            help="Month-to-month customers can leave any time")
+    monthly_charges = st.number_input("Monthly bill ($)", 0.0, 200.0, step=1.0,
+                                      key="MonthlyCharges")
+with right:
+    internet_service = st.selectbox("Internet service",
+                                    ["Fiber optic", "DSL", "No"], key="InternetService")
+    online_security = st.selectbox("Online security add-on?",
+                                   ["No", "Yes", "No internet service"], key="OnlineSecurity")
+    tech_support = st.selectbox("Tech support add-on?",
+                                ["No", "Yes", "No internet service"], key="TechSupport")
 
-with col2:
-    st.subheader("2. Telecom Services")
-    phone_service = st.selectbox("Phone Service", ["Yes", "No"], key="PhoneService")
-    multiple_lines = st.selectbox("Multiple Lines", ["No", "Yes", "No phone service"], key="MultipleLines")
-    internet_service = st.selectbox("Internet Service", ["Fiber optic", "DSL", "No"], key="InternetService")
-    online_security = st.selectbox("Online Security", ["No", "Yes", "No internet service"], key="OnlineSecurity")
-    online_backup = st.selectbox("Online Backup", ["No", "Yes", "No internet service"], key="OnlineBackup")
-    device_protection = st.selectbox("Device Protection", ["No", "Yes", "No internet service"], key="DeviceProtection")
-    tech_support = st.selectbox("Tech Support", ["No", "Yes", "No internet service"], key="TechSupport")
-    streaming_tv = st.selectbox("Streaming TV", ["Yes", "No", "No internet service"], key="StreamingTV")
-    streaming_movies = st.selectbox("Streaming Movies", ["Yes", "No", "No internet service"], key="StreamingMovies")
+# 8. Baaki details Advanced me — beginner ko inki zarurat nahi
+with st.expander("Advanced options (optional — you can skip this)"):
+    st.caption("These extra details are already filled from the example above. "
+               "Change them only if you want.")
+    a, b = st.columns(2)
+    with a:
+        gender = st.selectbox("Gender", ["Female", "Male"], key="gender")
+        senior_citizen = st.selectbox("Senior citizen?", ["No", "Yes"], key="SeniorCitizen")
+        partner = st.selectbox("Has a partner?", ["No", "Yes"], key="Partner")
+        dependents = st.selectbox("Has dependents?", ["No", "Yes"], key="Dependents")
+        paperless = st.selectbox("Paperless billing?", ["Yes", "No"], key="PaperlessBilling")
+        payment_method = st.selectbox(
+            "Payment method",
+            ["Electronic check", "Mailed check",
+             "Bank transfer (automatic)", "Credit card (automatic)"],
+            key="PaymentMethod")
+    with b:
+        phone_service = st.selectbox("Phone service?", ["Yes", "No"], key="PhoneService")
+        multiple_lines = st.selectbox("Multiple phone lines?",
+                                      ["No", "Yes", "No phone service"], key="MultipleLines")
+        online_backup = st.selectbox("Online backup?", ["No", "Yes", "No internet service"],
+                                     key="OnlineBackup")
+        device_protection = st.selectbox("Device protection?",
+                                         ["No", "Yes", "No internet service"],
+                                         key="DeviceProtection")
+        streaming_tv = st.selectbox("Streaming TV?", ["Yes", "No", "No internet service"],
+                                    key="StreamingTV")
+        streaming_movies = st.selectbox("Streaming movies?",
+                                        ["Yes", "No", "No internet service"],
+                                        key="StreamingMovies")
+        total_charges = st.number_input("Total paid so far ($)", 0.0, 15000.0, step=10.0,
+                                        key="TotalCharges")
+    threshold = st.slider("Risk cutoff (advanced)", 0.10, 0.90, 0.35, 0.05,
+                          help="Above this chance, we call the customer high risk. "
+                               "0.35 is the recommended setting.")
 
-with col3:
-    st.subheader("3. Tenure & Billing")
-    tenure = st.slider("Tenure (Months)", min_value=0, max_value=72, key="tenure")
-    monthly_charges = st.number_input(
-        "Monthly Charges ($)",
-        min_value=0.0,
-        max_value=200.0,
-        step=1.0,
-        key="MonthlyCharges",
-    )
-    total_charges = st.number_input(
-        "Total Charges ($)",
-        min_value=0.0,
-        max_value=15000.0,
-        step=10.0,
-        key="TotalCharges",
-    )
-
-# 8. Phone/Internet dependency rules cleanly enforce karo
+# 9. Dependency rules
 if phone_service == "No":
     multiple_lines = "No phone service"
-
 if internet_service == "No":
-    online_security = "No internet service"
-    online_backup = "No internet service"
-    device_protection = "No internet service"
-    tech_support = "No internet service"
-    streaming_tv = "No internet service"
-    streaming_movies = "No internet service"
+    online_security = online_backup = device_protection = "No internet service"
+    tech_support = streaming_tv = streaming_movies = "No internet service"
 
-# 9. Input row dictionary banao aur model se predict karo
+# 10. Predict
 customer_data = {
     "gender": gender,
     "SeniorCitizen": 1 if senior_citizen == "Yes" else 0,
@@ -203,50 +193,51 @@ customer_data = {
     "MonthlyCharges": float(monthly_charges),
     "TotalCharges": float(total_charges),
 }
-
-df_input = pd.DataFrame([customer_data])
-churn_prob = float(model.predict_proba(df_input)[0, 1])
+churn_prob = float(model.predict_proba(pd.DataFrame([customer_data]))[0, 1])
 is_high_risk = churn_prob >= threshold
 
-# 10. Prediction Result aur Business Recommendations dikhao
+# 11. Result — ek bada number, ek saaf line
 st.divider()
-st.subheader("Prediction Result")
-
-res_col1, res_col2, res_col3 = st.columns(3)
-with res_col1:
-    st.metric("Churn Probability", f"{churn_prob * 100:.2f}%")
-with res_col2:
-    st.metric("Decision Cutoff", f"{threshold:.2f}")
-with res_col3:
-    status_label = "HIGH RISK (Likely to Churn)" if is_high_risk else "LOW RISK (Likely to Stay)"
-    st.metric("Risk Classification", "HIGH RISK" if is_high_risk else "LOW RISK")
-
+st.subheader("Result")
+st.metric("Chance this customer leaves", f"{churn_prob * 100:.0f}%")
 st.progress(min(max(churn_prob, 0.0), 1.0))
-
 if is_high_risk:
-    st.error(f"**{status_label}** — Recommended for proactive retention outreach.")
+    st.error("🔴 **High risk** — this customer may leave soon. "
+             "A discount or a support call could help keep them.")
 else:
-    st.success(f"**{status_label}** — Customer currently shows stable retention signals.")
+    st.success("🟢 **Low risk** — this customer looks happy and likely to stay.")
 
-# Customer-specific simple retention insights
-risk_notes = []
+# 12. Kyun? — simple shabdon me wajah
+reasons = []
 if contract == "Month-to-month":
-    risk_notes.append("Month-to-month contract has the highest churn rate (42.71%) — offer a 1-year discount upgrade.")
-if internet_service == "Fiber optic":
-    risk_notes.append("Fiber optic is the strongest positive churn driver (+2.45 coef) — bundle OnlineSecurity or TechSupport.")
-if payment_method == "Electronic check":
-    risk_notes.append("Electronic check users churn at 45.29% — incentivize switching to Credit Card / Bank autopay.")
-if internet_service != "No" and (online_security == "No" or tech_support == "No"):
-    risk_notes.append("Missing OnlineSecurity / TechSupport raises churn (~41.7% vs ~15% with add-ons).")
+    reasons.append("Month-to-month contract — they can leave any time, and such "
+                   "customers leave the most (about 43 out of 100).")
 if tenure <= 10:
-    risk_notes.append("Early-tenure customer (<= 10 months) — prioritize onboarding check-in calls.")
+    reasons.append("Very new customer — the first few months are when most people leave.")
+if internet_service == "Fiber optic":
+    reasons.append("Fiber optic plan with a high bill — price is a common reason to leave.")
+if payment_method == "Electronic check":
+    reasons.append("Pays by electronic check — these customers leave more often "
+                   "than autopay customers.")
+if internet_service != "No" and (online_security == "No" or tech_support == "No"):
+    reasons.append("No security or tech-support add-on — customers with these "
+                   "add-ons stay much longer.")
+if contract in ("One year", "Two year"):
+    reasons.append("Long-term contract — a strong sign the customer will stay.")
+if tenure >= 48:
+    reasons.append("With us for 4+ years — long-time customers rarely leave.")
 
-with st.expander("Customer Retention Insights & Model Notes", expanded=True):
-    if risk_notes:
-        for note in risk_notes:
-            st.write(f"- {note}")
-    else:
-        st.write("- Customer holds strong retention factors (long-term contract / add-ons / autopay).")
-    st.caption(
-        "Model Pipeline: Yeo-Johnson PowerTransformer (TotalCharges) + StandardScaler + OrdinalEncoder + OneHotEncoder -> Tuned Logistic Regression."
-    )
+if reasons:
+    st.write("**Why?**")
+    for reason in reasons:
+        st.write(f"- {reason}")
+
+# 13. Model ki technical detail sabse neeche, band expander me
+with st.expander("About this model (for technical readers)"):
+    st.write("- **Model:** Tuned Logistic Regression, trained on 7,043 Telco customers")
+    st.write("- **Accuracy:** 80.62% · **ROC-AUC:** 0.8449")
+    st.write("- **Recall at 0.35 cutoff:** 71.39% — it catches about 7 out of 10 "
+             "customers who actually leave")
+    st.write("- Pipeline: ColumnTransformer (scaling + encoding) → Logistic Regression, "
+             "no data leakage")
+    st.caption("Built by Soban Ahmad during his Machine Learning internship at SaiKet Systems.")
