@@ -85,27 +85,78 @@ if "preset_name" not in st.session_state:
     apply_preset()
 
 
-# 5. Simple header — pehle ye samjho app karta kya hai
-st.title("Will this customer leave?")
-st.write(
-    "This demo guesses whether a telecom customer may cancel their service. "
-    "Pick a ready-made example, or change a few simple details below. "
-    "The answer updates on its own."
+# 5. Header — portfolio wali black + lime pehchan, ek saaf hero card
+st.markdown(
+    """
+    <style>
+    .hero {
+        background: #0a0a0a;
+        border: 1px solid #2a2a2a;
+        border-radius: 20px;
+        padding: 2rem 1.8rem 1.6rem 1.8rem;
+        margin-bottom: 1.2rem;
+    }
+    .hero .kicker {
+        color: #bfff00;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 0.6rem;
+    }
+    .hero h1 {
+        color: #ffffff;
+        font-size: 2.1rem;
+        line-height: 1.15;
+        margin: 0 0 0.6rem 0;
+        padding: 0;
+    }
+    .hero p {
+        color: #c9c9c9;
+        font-size: 1rem;
+        line-height: 1.55;
+        margin: 0 0 1.1rem 0;
+    }
+    .hero .pills span {
+        display: inline-block;
+        border: 1px solid #3a3a3a;
+        border-radius: 999px;
+        color: #e8e8e8;
+        font-size: 0.82rem;
+        padding: 0.28rem 0.75rem;
+        margin: 0 0.4rem 0.4rem 0;
+    }
+    .hero .pills b { color: #bfff00; }
+    </style>
+    <div class="hero">
+        <div class="kicker">Machine learning demo</div>
+        <h1>Will this customer leave?</h1>
+        <p>Pick a ready-made example or change a few simple details below.
+        The model instantly shows the chance that a telecom customer
+        cancels their service.</p>
+        <div class="pills">
+            <span><b>7,043</b> customers studied</span>
+            <span><b>80.62%</b> accuracy</span>
+            <span>By <b>Soban Ahmad</b></span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
-st.caption("Step 1: choose an example  ·  Step 2: check the details  ·  Step 3: see the result")
 
 # 6. Do ready-made example buttons
 btn1, btn2 = st.columns(2)
 with btn1:
-    if st.button("🔴 New customer, high bill", use_container_width=True):
+    if st.button("New customer, high bill", use_container_width=True, type="primary"):
         st.session_state["preset_name"] = "New customer, high bill"
         apply_preset()
         st.rerun()
 with btn2:
-    if st.button("🟢 Loyal old customer", use_container_width=True):
+    if st.button("Loyal old customer", use_container_width=True):
         st.session_state["preset_name"] = "Loyal old customer"
         apply_preset()
         st.rerun()
+st.caption("Tap an example to load it, then scroll down for the result.")
 
 st.divider()
 
@@ -197,7 +248,6 @@ churn_prob = float(model.predict_proba(pd.DataFrame([customer_data]))[0, 1])
 is_high_risk = churn_prob >= threshold
 
 # 11. Result — ek bada number, ek saaf line
-st.divider()
 st.subheader("Result")
 st.metric("Chance this customer leaves", f"{churn_prob * 100:.0f}%")
 st.progress(min(max(churn_prob, 0.0), 1.0))
