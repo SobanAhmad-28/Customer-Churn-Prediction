@@ -169,7 +169,7 @@ st.markdown(
         cancels their service.</p>
         <div class="pills">
             <span><b>7,043</b> customers studied</span>
-            <span><b>80.62%</b> accuracy</span>
+            <span><b>77.64%</b> accuracy</span>
             <span><b>71%</b> of leavers caught</span>
             <span>By <b>Soban Ahmad</b></span>
         </div>
@@ -339,7 +339,7 @@ if reasons:
 # 13. Model ki technical detail sabse neeche, band expander me
 with st.expander("About this model (for technical readers)"):
     st.write("- **Model:** Tuned Logistic Regression, trained on 7,043 Telco customers")
-    st.write("- **Accuracy:** 80.62% · **ROC-AUC:** 0.8449 · **F1:** 62.90%")
+    st.write("- **Accuracy at 0.35 cutoff:** 77.64% · **ROC-AUC:** 0.8449 · **F1:** 62.90%")
     st.write("- **Recall at 0.35 cutoff:** 71.39% — it catches about 7 out of 10 "
              "customers who actually leave")
     st.write("- Pipeline: ColumnTransformer (scaling + encoding) → Logistic Regression, "
